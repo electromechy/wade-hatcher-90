@@ -188,7 +188,7 @@ function younger() {
   <button type="button" id="revealYo">${L().showAnswers}</button><div id="yoKey"></div></section>`;
 }
 function pricesView() {
-  const bank = prices.map(p=>p.price);
+  const bank = [...new Set(prices.map(p=>p.price))].sort((a,b) => Number(a.replace(/[$,]/g,"")) - Number(b.replace(/[$,]/g,"")));
   return `<section class="card"><h2>${L().pricesH}</h2><p>${L().pricesP}</p>
   <div class="pricebank">${bank.map(p=>`<span>${p}</span>`).join("")}</div>
   ${prices.map(p=>`<div class="item"><div>${nm(p.item)}</div><select data-pick="${p.item}"><option value="">${L().choose}</option>${bank.map(v=>`<option>${v}</option>`).join("")}</select></div>`).join("")}
