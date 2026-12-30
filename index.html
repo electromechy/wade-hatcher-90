@@ -74,7 +74,9 @@ a { color:var(--blue); }
 }
 .banner-copy p:not(.greeting) { margin:0; color:#3d2c1e; font-size: clamp(1.05rem, 2vw, 1.45rem); }
 .poster-actions { margin-top: 14px; }
-body.poster main, body.poster footer, body.poster .poster-actions { display:none !important; }
+body.poster main, body.poster footer { display:none !important; }
+body.poster .poster-actions { position: fixed; right: 16px; bottom: 16px; z-index: 5; margin: 0; }
+body.poster .poster-actions button { opacity: 0.85; }
 body.poster .banner { min-height: 100vh; }
 body.poster .banner img { width: 48vw; height: 100vh; }
 body.poster .greeting { font-size: clamp(3.2rem, 8vw, 7.2rem); }
