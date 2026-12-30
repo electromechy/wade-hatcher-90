@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MC — 90th Birthday Games</title>
+<style>
+:root { --ink:#2b2118; --muted:#6d5c4d; --paper:#fffaf3; --line:#eadfce; --gold:#b8860b; --wine:#8c2f39; --green:#2f6b4f; --blue:#24557a; }
+* { box-sizing:border-box; }
+body { margin:0; font-family:Georgia,"Times New Roman",serif; background:var(--paper); color:var(--ink); line-height:1.45; }
+header { padding:26px 18px 16px; text-align:center; border-bottom:3px double var(--gold); background:#fff; }
+h1 { margin:0; font-size:clamp(1.9rem,6vw,3rem); }
+header p { max-width:40rem; margin:8px auto 0; color:var(--muted); font-size:1.12rem; }
+main { max-width:920px; margin:0 auto; padding:16px 14px 50px; }
+.card, .panel { background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; margin:14px 0; }
+h2 { margin:0 0 6px; font-size:1.65rem; }
+h3 { margin:14px 0 6px; }
+.kicker { color:var(--gold); font-weight:bold; letter-spacing:.08em; text-transform:uppercase; font-size:.82rem; }
+.meta { color:var(--muted); }
+.pill { display:inline-block; background:#f6efe4; border-radius:999px; padding:4px 10px; margin:3px 4px 3px 0; }
+button, .btn { font:inherit; font-size:1.05rem; border:0; border-radius:999px; padding:10px 16px; background:var(--wine); color:#fff; cursor:pointer; text-decoration:none; display:inline-block; }
+button.secondary, .btn.secondary { background:#efe4d4; color:var(--ink); }
+button.good { background:var(--green); }
+button.blue, .btn.blue { background:var(--blue); }
+.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.item { display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); font-size:1.18rem; }
+.choices { display:flex; gap:6px; flex-wrap:wrap; }
+.choices button { padding:8px 12px; min-width:4.5rem; }
+.choices button.on { outline:3px solid #2b2118; }
+.note { background:#fff6e4; border-left:4px solid var(--gold); padding:10px 12px; border-radius:8px; }
+.live { background:#eef6f1; border-left:4px solid var(--green); padding:10px 12px; border-radius:8px; }
+.pricebank { display:flex; flex-wrap:wrap; gap:8px; }
+.pricebank span { border:1px solid var(--line); border-radius:8px; padding:6px 10px; font-size:1.12rem; }
+table { width:100%; border-collapse:collapse; font-size:1.05rem; }
+td, th { text-align:left; padding:8px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+ol.prompts { font-size:1.22rem; }
+ol.prompts li { margin:8px 0; }
+select, input { font:inherit; font-size:1.05rem; padding:8px; border:1px solid #d7c7b2; border-radius:10px; }
+.big { font-size:clamp(1.5rem,5vw,2.3rem); text-align:center; }
+footer { text-align:center; color:var(--muted); padding:0 16px 28px; }
+a { color:var(--blue); }
+@media (max-width:640px) { .item { grid-template-columns:1fr; } }
+@media print { button, .no-print { display:none !important; } body { background:#fff; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Host page</div>
+  <h1>MC Run Sheet</h1>
+  <p>Read the games aloud, mark what you played, and send guests to the guest page. This page is for you.</p>
+</header>
+<main>
+  <section class="panel">
+    <h2>Guest page</h2>
+    <p>Share this link with guests. It has the games, with no host controls.</p>
+    <p><a class="btn blue" id="guestLink" href="index.html">Open guest page</a></p>
+    <p class="meta" id="guestUrl"></p>
+    <p class="live">People without a phone can raise a hand, call out an answer, or write on paper. Nothing has to be played in order.</p>
+    <button class="secondary no-print" type="button" onclick="window.print()">Print this run sheet</button>
+  </section>
+  <div id="cards"></div>
+  <section class="card">
+    <div class="kicker">Trivia</div>
+    <h2>1936 Headlines</h2>
+    <p>Read the question, let the room guess, then give the answer.</p>
+    <table><thead><tr><th>Question</th><th>Answer</th></tr></thead><tbody id="triviaRows"></tbody></table>
+  </section>
+  <section class="card">
+    <h2>Price sources</h2>
+    <table><thead><tr><th>Item</th><th>Price used</th><th>Source</th></tr></thead><tbody id="sourceRows"></tbody></table>
+    <p class="note">The printable's price bank was $0.03, $0.05, $0.08, $0.10, $0.28, $0.31, $0.40, $0.48, $0.57, $780, $2,000, and $3,925. Several of those do not match the researched averages, so the game now uses the researched prices. There was no federal minimum wage in 1936.</p>
+  </section>
+</main>
+<footer>Host copy. Guests should use the guest page.</footer>
+<script>
+
+const inventions = [
+  { name:"Airplane", year:1903, note:"1903" },
+  { name:"Band-Aid", year:1920, note:"1920" },
+  { name:"Liquid-fueled rocket", year:1926, note:"1926" },
+  { name:"Bubble gum", year:1928, note:"1928" },
+  { name:"Sliced bread", year:1928, note:"1928" },
+  { name:"Scotch tape", year:1930, note:"1930" },
+  { name:"Photocopier", year:1938, note:"1938" },
+  { name:"Helicopter", year:1939, note:"1939" },
+  { name:"M&M", year:1941, note:"1941" },
+  { name:"Jeep", year:1941, note:"1941" },
+  { name:"Super Glue", year:1942, note:"1942" },
+  { name:"Cable television", year:1948, note:"1948" }
+];
+const prices = [
+  { item:"Gallon of gas", price:"$0.19", source:"Average retail price, about 19 cents. DollarTimes, 1936 gas price." },
+  { item:"Average new car", price:"$549", source:"Average wholesale factory price of a passenger car in 1936, Automotive Industries statistical issue, 1946. This is the factory wholesale average, not a showroom sticker." },
+  { item:"Average new house", price:"$3,925", source:"Average cost of a new home in 1936. Professional Builder, citing The People History." },
+  { item:"Average yearly wage", price:"$1,181", source:"Last column of a 1948 Journal of the American Statistical Association table of average annual earnings per full-time employee. Industry figures in that table differ." },
+  { item:"1 dozen eggs", price:"$0.37", source:"BLS annual average for fresh eggs, via Stacker." },
+  { item:"1 lb bacon", price:"$0.41", source:"BLS annual average for sliced bacon, via Stacker." },
+  { item:"Movie ticket", price:"$0.25", source:"Film Daily Year Book average, via Dave Manuel. A Madison, NJ theater advertised 40 cents." },
+  { item:"Postage stamp", price:"$0.03", source:"Domestic letter rate, 3 cents." },
+  { item:"Loaf of bread", price:"$0.08", source:"BLS annual average for white bread, via Stacker." },
+  { item:"Gallon of milk", price:"$0.48", source:"BLS delivered milk was $0.24 a half gallon, so about $0.48 a gallon." },
+  { item:"Coca-Cola", price:"$0.05", source:"A 6.5-ounce Coca-Cola stayed 5 cents from 1886 to 1959." }
+];
+const ever = ["Sung karaoke","Flown in a helicopter","Been on stage in front of a crowd","Broken a bone","Locked their keys in their car","Made a wish at a fountain","Gotten a tattoo","Missed a flight","Met a celebrity","Snuck into a movie theater","Participated in a school play","Had an online friend","Got a speeding ticket"];
+const senior = [
+  { text:'You keep emergency numbers handy', points:4 },
+  { text:'You say "back in my day"', points:2 },
+  { text:"You read the newspaper daily", points:1 },
+  { text:"You have gray hair", points:3 },
+  { text:"You fall asleep in your chair", points:null },
+  { text:"You keep tissues in your pocket", points:2 },
+  { text:"You watch the evening news", points:null },
+  { text:"You wake early with the alarm", points:5 },
+  { text:"You need reading glasses", points:1 },
+  { text:"You enjoy puzzles or crosswords", points:3 },
+  { text:"You know all your grandkids' birthdays", points:5 },
+  { text:"You save gift bags to reuse", points:4 },
+  { text:"You like classic TV shows", points:2 },
+  { text:"You enjoy morning coffee rituals", points:2 },
+  { text:"You keep extra buttons in a jar", points:3 }
+];
+const memories = ["Your favorite childhood toy?","What was your first car?","Who was your childhood best friend?","What was the first movie you saw in a theater?","What was the name of your elementary school?","What was your favorite TV show growing up?","What game did you play outdoors?","What fashion trend did you once wear?","What is the best gift you ever received?","What store did you shop at most?","Which neighbor do you remember well?","What was the first concert you attended?","What was your favorite childhood snack?","What dance was popular in your youth?"];
+const trivia = [
+  { q:"On March 7, 1936, what did German troops do?", a:"They marched into the demilitarized Rhineland, breaking the Treaty of Versailles.", src:"On This Day; History.com" },
+  { q:"Which novel by Margaret Mitchell was published on June 30, 1936?", a:"Gone with the Wind.", src:"History.com" },
+  { q:"What war began in Spain in July 1936?", a:"The Spanish Civil War, after a military uprising led by generals including Francisco Franco.", src:"History.com" },
+  { q:"Who won four gold medals at the Berlin Olympics in August 1936?", a:"Jesse Owens.", src:"History.com" },
+  { q:"Who was reelected president in a landslide on November 3, 1936?", a:"Franklin D. Roosevelt, who carried every state except Maine and Vermont.", src:"UPI Archives, November 4, 1936" },
+  { q:"Which magazine published its first issue on November 23, 1936?", a:"Life.", src:"History.com" },
+  { q:"Why did King Edward VIII give up the British throne on December 10, 1936?", a:"To marry Wallis Simpson.", src:"On This Day" },
+  { q:"What dam on the Colorado River was completed in 1936?", a:"Hoover Dam, then called Boulder Dam. Construction was completed March 1, and it began operating September 7.", src:"Wikipedia year summary; On This Day" }
+];
+function yo(year, born){ if (born===year) return "Same year"; return born>year ? "Younger" : "Older"; }
+
+const games = [
+  { id:"younger", name:"Younger or Older", about:"Guess whether the honoree is younger or older than each invention.", live:"Raise one hand for Younger and the other for Older, or write Y or O." },
+  { id:"prices", name:"Price Is Right, 1936", about:"Match each item to its researched 1936 price.", live:"Guests write a price beside each item." },
+  { id:"ever", name:"Ever or Never", about:"Guess yes or no about the honoree, then hear the story.", live:"Raise a hand for Yes." },
+  { id:"senior", name:"Are You a True Senior?", about:"Guests score themselves on familiar habits.", live:"Raise a hand if the line fits." },
+  { id:"memory", name:"Do You Remember?", about:"Spoken story prompts. No score.", live:"Just talk. No phone needed." },
+  { id:"trivia", name:"1936 Headlines", about:"Notable events from 1936.", live:"Call out the answer or write it down." }
+];
+const key = "birthday90mc";
+let status = {};
+try { status = JSON.parse(localStorage.getItem(key) || "{}"); } catch(e) { status = {}; }
+function guestHref() {
+  const url = new URL("index.html", location.href);
+  return url.toString();
+}
+document.getElementById("guestLink").href = guestHref();
+document.getElementById("guestUrl").textContent = guestHref();
+function render() {
+  const root = document.getElementById("cards");
+  root.innerHTML = games.map((g, idx) => {
+    const st = status[g.id] || "Ready";
+    let extra = "";
+    if (g.id==="younger") extra = "<table><thead><tr><th>Invention</th><th>Year</th><th>Honoree is</th></tr></thead><tbody>"+inventions.map(i=>`<tr><td>${i.name}</td><td>${i.note}</td><td>${yo(i.year,1936)}</td></tr>`).join("")+"</tbody></table>";
+    if (g.id==="prices") extra = "<table><thead><tr><th>Item</th><th>1936 price</th></tr></thead><tbody>"+prices.map(p=>`<tr><td>${p.item}</td><td>${p.price}</td></tr>`).join("")+"</tbody></table><p class='note'>Minimum hourly wage: no federal minimum wage existed in 1936.</p>";
+    if (g.id==="ever") extra = "<ol>"+ever.map(x=>`<li>${x}</li>`).join("")+"</ol>";
+    if (g.id==="senior") extra = "<ul>"+senior.map(s=>`<li>${s.points==null?"Points hidden on the photo":s.points+" points"}: ${s.text}</li>`).join("")+"</ul>";
+    if (g.id==="memory") extra = "<ol class='prompts'>"+memories.map(x=>`<li>${x}</li>`).join("")+"</ol>";
+    return `<section class="card"><div class="kicker">Game ${idx+1}</div><h2>${g.name}</h2><p>${g.about}</p><p><span class="pill">${st}</span></p><div class="live"><strong>No phone:</strong> ${g.live}</div>${extra}<div class="row no-print" style="margin-top:12px"><button class="good" data-id="${g.id}" data-v="Played">Played</button><button class="secondary" data-id="${g.id}" data-v="Skip">Skip</button><button class="secondary" data-id="${g.id}" data-v="Ready">Ready</button><a class="btn blue" href="${guestHref()}#${g.id}">Guest view of this game</a></div></section>`;
+  }).join("");
+  root.querySelectorAll("[data-id]").forEach(btn=>btn.onclick=()=>{
+    status[btn.dataset.id]=btn.dataset.v;
+    localStorage.setItem(key, JSON.stringify(status));
+    render();
+  });
+}
+document.getElementById("triviaRows").innerHTML = trivia.map(t=>`<tr><td>${t.q}</td><td>${t.a}</td></tr>`).join("");
+document.getElementById("sourceRows").innerHTML = prices.map(p=>`<tr><td>${p.item}</td><td>${p.price}</td><td>${p.source}</td></tr>`).join("");
+render();
+</script>
+</body>
+</html>
