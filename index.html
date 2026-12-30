@@ -73,10 +73,8 @@ a { color:var(--blue); }
   line-height: 1;
 }
 .banner-copy p:not(.greeting) { margin:0; color:#3d2c1e; font-size: clamp(1.05rem, 2vw, 1.45rem); }
-.poster-actions { margin-top: 14px; }
+.lang-actions { margin-top: 14px; }
 body.poster main, body.poster footer { display:none !important; }
-body.poster .poster-actions { position: fixed; right: 16px; bottom: 16px; z-index: 5; margin: 0; }
-body.poster .poster-actions button { opacity: 0.85; }
 body.poster .banner { min-height: 100vh; }
 body.poster .banner img { width: 48vw; height: 100vh; }
 body.poster .greeting { font-size: clamp(3.2rem, 8vw, 7.2rem); }
@@ -99,7 +97,7 @@ body.poster .honoree { font-size: clamp(2.4rem, 6vw, 5rem); }
     <p class="greeting">Happy 90th Birthday</p>
     <h1 class="honoree">Wade Hatcher</h1>
     <p>Birthday games. Play on this phone, or just listen and answer out loud.</p>
-    <div class="poster-actions no-print"><button type="button" id="posterBtn">Show poster for the projector</button></div>
+    <div class="lang-actions no-print"><button type="button" id="langBtn" class="secondary">Español</button></div>
   </div>
 </header>
 <main>
@@ -165,7 +163,7 @@ const trivia = [
   { q:"Why did King Edward VIII give up the British throne on December 10, 1936?", a:"To marry Wallis Simpson.", src:"On This Day" },
   { q:"What dam on the Colorado River was completed in 1936?", a:"Hoover Dam, then called Boulder Dam. Construction was completed March 1, and it began operating September 7.", src:"Wikipedia year summary; On This Day" }
 ];
-function yo(year, born){ if (born===year) return "Same year"; return born>year ? "Younger" : "Older"; }
+function yo(year, born){ if (born===year) return L().same; return born>year ? L().younger : L().older; }
 
 const games = [
   ["younger","Younger or Older"],
@@ -181,41 +179,41 @@ function current() {
 }
 function nav() {
   const id = current();
-  document.getElementById("nav").innerHTML = games.map(([gid,name]) => `<a class="btn ${gid===id?"":"secondary"}" href="#${gid}">${name}</a>`).join("");
+  document.getElementById("nav").innerHTML = L().games.map(([gid,name]) => `<a class="btn ${gid===id?"":"secondary"}" href="#${gid}">${name}</a>`).join("");
 }
 function younger() {
-  return `<section class="card"><h2>Younger or Older</h2><p>Is the birthday honoree younger or older than each invention? Born in 1936.</p>
-  ${inventions.map((item,i)=>`<div class="item"><div>${item.name}</div><div class="choices"><button class="secondary" data-yo="${i}" data-val="Younger">Younger</button><button class="secondary" data-yo="${i}" data-val="Older">Older</button></div></div>`).join("")}
-  <p class="live">No phone? Raise one hand for Younger and the other for Older, or write Y or O.</p>
-  <button type="button" id="revealYo">Show answers</button><div id="yoKey"></div></section>`;
+  return `<section class="card"><h2>${L().youngerH}</h2><p>${L().youngerP}</p>
+  ${inventions.map((item,i)=>`<div class="item"><div>${nm(item.name)}</div><div class="choices"><button class="secondary" data-yo="${i}" data-val="Younger">${L().younger}</button><button class="secondary" data-yo="${i}" data-val="Older">${L().older}</button></div></div>`).join("")}
+  <p class="live">${L().youngerLive}</p>
+  <button type="button" id="revealYo">${L().showAnswers}</button><div id="yoKey"></div></section>`;
 }
 function pricesView() {
   const bank = prices.map(p=>p.price);
-  return `<section class="card"><h2>Price Is Right, 1936</h2><p>Match each item to its 1936 price. These are researched averages, not the mixed price bank from the printable.</p>
+  return `<section class="card"><h2>${L().pricesH}</h2><p>${L().pricesP}</p>
   <div class="pricebank">${bank.map(p=>`<span>${p}</span>`).join("")}</div>
-  ${prices.map(p=>`<div class="item"><div>${p.item}</div><select data-pick="${p.item}"><option value="">Choose</option>${bank.map(v=>`<option>${v}</option>`).join("")}</select></div>`).join("")}
-  <p class="note">Minimum hourly wage is not in the matching list. There was no federal minimum wage in 1936. The first federal minimum wage was 25 cents an hour, starting October 24, 1938.</p>
-  <p class="live">No phone? Write the price beside each item on paper.</p>
-  <button type="button" id="revealPrices">Show answers</button><div id="priceKey"></div></section>`;
+  ${prices.map(p=>`<div class="item"><div>${nm(p.item)}</div><select data-pick="${p.item}"><option value="">${L().choose}</option>${bank.map(v=>`<option>${v}</option>`).join("")}</select></div>`).join("")}
+  <p class="note">${L().wage}</p>
+  <p class="live">${L().pricesLive}</p>
+  <button type="button" id="revealPrices">${L().showAnswers}</button><div id="priceKey"></div></section>`;
 }
 function everView() {
-  return `<section class="card"><h2>Ever or Never</h2><p>Yes or no: do you think the birthday honoree has ever...</p>
-  ${ever.map((x,i)=>`<div class="item"><div>${x}</div><div class="choices"><button class="secondary" data-ev="${i}">Yes</button><button class="secondary" data-ev="${i}">No</button></div></div>`).join("")}
-  <p class="live">No phone? Raise a hand for Yes. Then hear the real story.</p></section>`;
+  return `<section class="card"><h2>${L().everH}</h2><p>${L().everP}</p>
+  ${ever.map((x,i)=>`<div class="item"><div>${lang==="es"?esEver[i]:x}</div><div class="choices"><button class="secondary" data-ev="${i}">${L().yes}</button><button class="secondary" data-ev="${i}">${L().no}</button></div></div>`).join("")}
+  <p class="live">${L().everLive}</p></section>`;
 }
 function seniorView() {
-  return `<section class="card"><h2>Are You a True Senior?</h2><p>Tap a line if it fits you.</p>
-  ${senior.map((s,i)=>`<div class="item"><div>${s.text}<div class="meta">${s.points==null?"Point value was hidden on the listing photo. Count a yes or no.":s.points+" points"}</div></div><div class="choices"><button class="secondary" data-sr="${i}">This is me</button></div></div>`).join("")}
-  <p class="big" id="seniorTotal">Total: 0</p>
-  <p class="live">No phone? Raise a hand if the line fits you.</p></section>`;
+  return `<section class="card"><h2>${L().seniorH}</h2><p>${L().seniorP}</p>
+  ${senior.map((s,i)=>`<div class="item"><div>${lang==="es"?esSenior[i]:s.text}<div class="meta">${s.points==null?L().hiddenPts:s.points+L().points}</div></div><div class="choices"><button class="secondary" data-sr="${i}">${L().thisIsMe}</button></div></div>`).join("")}
+  <p class="big" id="seniorTotal">${L().total}0</p>
+  <p class="live">${L().seniorLive}</p></section>`;
 }
 function memoryView() {
-  return `<section class="card"><h2>Do You Remember?</h2><p>These are stories, not a contest. The birthday honoree can answer first.</p><ol class="prompts">${memories.map(x=>`<li>${x}</li>`).join("")}</ol></section>`;
+  return `<section class="card"><h2>${L().memoryH}</h2><p>${L().memoryP}</p><ol class="prompts">${(lang==="es"?esMemories:memories).map(x=>`<li>${x}</li>`).join("")}</ol></section>`;
 }
 function triviaView() {
-  return `<section class="card"><h2>1936 Headlines</h2><p>Guess first, then reveal the answer.</p>
-  ${trivia.map((t,i)=>`<div class="item" style="grid-template-columns:1fr"><div><strong>${i+1}. ${t.q}</strong><div class="meta hidden-ans" id="tr${i}" hidden>${t.a}</div></div><button class="secondary" type="button" data-tr="${i}">Reveal</button></div>`).join("")}
-  <p class="live">No phone? Call out the answer, or write it down.</p></section>`;
+  return `<section class="card"><h2>${L().triviaH}</h2><p>${L().triviaP}</p>
+  ${trivia.map((row,i)=>{ const q = lang==="es"?esTrivia[i].q:row.q; const ans = lang==="es"?esTrivia[i].a:row.a; return `<div class="item" style="grid-template-columns:1fr"><div><strong>${i+1}. ${q}</strong><div class="meta hidden-ans" id="tr${i}" hidden>${ans}</div></div><button class="secondary" type="button" data-tr="${i}">${L().reveal}</button></div>`; }).join("")}
+  <p class="live">${L().triviaLive}</p></section>`;
 }
 function render() {
   nav();
@@ -232,11 +230,11 @@ function bind(id) {
   });
   const revealYo=document.getElementById("revealYo");
   if (revealYo) revealYo.onclick=()=>{
-    document.getElementById("yoKey").innerHTML="<table><thead><tr><th>Invention</th><th>Year</th><th>Honoree is</th></tr></thead><tbody>"+inventions.map(i=>`<tr><td>${i.name}</td><td>${i.note}</td><td>${yo(i.year,1936)}</td></tr>`).join("")+"</tbody></table>";
+    document.getElementById("yoKey").innerHTML="<table><thead><tr><th>"+L().invention+"</th><th>"+L().year+"</th><th>"+L().honoreeIs+"</th></tr></thead><tbody>"+inventions.map(i=>`<tr><td>${nm(i.name)}</td><td>${i.note}</td><td>${yo(i.year,1936)}</td></tr>`).join("")+"</tbody></table>";
   };
   const revealPrices=document.getElementById("revealPrices");
   if (revealPrices) revealPrices.onclick=()=>{
-    document.getElementById("priceKey").innerHTML="<table><thead><tr><th>Item</th><th>1936 price</th></tr></thead><tbody>"+prices.map(p=>`<tr><td>${p.item}</td><td>${p.price}</td></tr>`).join("")+"</tbody></table>";
+    document.getElementById("priceKey").innerHTML="<table><thead><tr><th>"+L().item+"</th><th>"+L().price1936+"</th></tr></thead><tbody>"+prices.map(p=>`<tr><td>${nm(p.item)}</td><td>${p.price}</td></tr>`).join("")+"</tbody></table>";
   };
   document.querySelectorAll("[data-ev]").forEach(btn=>btn.onclick=()=>{
     document.querySelectorAll(`[data-ev="${btn.dataset.ev}"]`).forEach(b=>b.classList.remove("on"));
@@ -248,7 +246,7 @@ function bind(id) {
     if(on.has(i)){on.delete(i);btn.classList.remove("on");} else {on.add(i);btn.classList.add("on");}
     let total=0, unknown=0;
     on.forEach(i=>{ if(senior[i].points==null) unknown++; else total+=senior[i].points; });
-    document.getElementById("seniorTotal").textContent = unknown ? `Total: ${total}, plus ${unknown} unscored line${unknown===1?"":"s"}` : `Total: ${total}`;
+    document.getElementById("seniorTotal").textContent = unknown ? `${L().total}${total}${L().plus}${unknown}${unknown===1?L().unscored:L().unscoredPlural}` : `${L().total}${total}`;
   });
   document.querySelectorAll("[data-tr]").forEach(btn=>btn.onclick=()=>{
     const el=document.getElementById("tr"+btn.dataset.tr);
@@ -258,18 +256,138 @@ function bind(id) {
 
 function setPoster(on) {
   document.body.classList.toggle("poster", on);
-  const btn = document.getElementById("posterBtn");
-  if (btn) btn.textContent = on ? "Back to games" : "Show poster for the projector";
 }
-document.getElementById("posterBtn").onclick = () => {
-  const on = !document.body.classList.contains("poster");
-  setPoster(on);
-  if (on) location.hash = "poster";
-  else if (location.hash === "#poster") history.replaceState(null, "", location.pathname + location.search);
-};
 if (location.hash === "#poster") setPoster(true);
 
+
+const ui = {
+  en: {
+    greeting: "Happy 90th Birthday",
+    sub: "Birthday games. Play on this phone, or just listen and answer out loud.",
+    footer: "Have fun, and play it by ear.",
+    langBtn: "Español",
+    games: [["younger","Younger or Older"],["prices","Price Is Right"],["ever","Ever or Never"],["senior","True Senior"],["memory","Do You Remember?"],["trivia","1936 Headlines"]],
+    youngerH: "Younger or Older",
+    youngerP: "Is the birthday honoree younger or older than each invention? Born in 1936.",
+    youngerLive: "No phone? Raise one hand for Younger and the other for Older, or write Y or O.",
+    younger: "Younger",
+    older: "Older",
+    same: "Same year",
+    showAnswers: "Show answers",
+    invention: "Invention",
+    year: "Year",
+    honoreeIs: "Honoree is",
+    pricesH: "Price Is Right, 1936",
+    pricesP: "Match each item to its 1936 price. These are researched averages, not the mixed price bank from the printable.",
+    choose: "Choose",
+    wage: "Minimum hourly wage is not in the matching list. There was no federal minimum wage in 1936. The first federal minimum wage was 25 cents an hour, starting October 24, 1938.",
+    pricesLive: "No phone? Write the price beside each item on paper.",
+    item: "Item",
+    price1936: "1936 price",
+    everH: "Ever or Never",
+    everP: "Yes or no: do you think the birthday honoree has ever...",
+    yes: "Yes",
+    no: "No",
+    everLive: "No phone? Raise a hand for Yes. Then hear the real story.",
+    seniorH: "Are You a True Senior?",
+    seniorP: "Tap a line if it fits you.",
+    hiddenPts: "Point value was hidden on the listing photo. Count a yes or no.",
+    points: " points",
+    thisIsMe: "This is me",
+    total: "Total: ",
+    plus: ", plus ",
+    unscored: " unscored line",
+    unscoredPlural: " unscored lines",
+    seniorLive: "No phone? Raise a hand if the line fits you.",
+    memoryH: "Do You Remember?",
+    memoryP: "These are stories, not a contest. The birthday honoree can answer first.",
+    triviaH: "1936 Headlines",
+    triviaP: "Guess first, then reveal the answer.",
+    reveal: "Reveal",
+    triviaLive: "No phone? Call out the answer, or write it down."
+  },
+  es: {
+    greeting: "Feliz 90.º cumpleaños",
+    sub: "Juegos de cumpleaños. Juega en este teléfono, o solo escucha y responde en voz alta.",
+    footer: "Que se diviertan, y vayan viendo sobre la marcha.",
+    langBtn: "English",
+    games: [["younger","¿Más joven o más viejo?"],["prices","El precio justo"],["ever","¿Alguna vez o nunca?"],["senior","¿Verdadero senior?"],["memory","¿Te acuerdas?"],["trivia","Titulares de 1936"]],
+    youngerH: "¿Más joven o más viejo?",
+    youngerP: "¿El homenajeado es más joven o más viejo que cada invento? Nació en 1936.",
+    youngerLive: "¿Sin teléfono? Levanta una mano para Más joven y la otra para Más viejo, o escribe J o V.",
+    younger: "Más joven",
+    older: "Más viejo",
+    same: "Mismo año",
+    showAnswers: "Ver respuestas",
+    invention: "Invento",
+    year: "Año",
+    honoreeIs: "El homenajeado es",
+    pricesH: "El precio justo, 1936",
+    pricesP: "Relaciona cada artículo con su precio de 1936. Son promedios investigados.",
+    choose: "Elegir",
+    wage: "El salario mínimo por hora no está en la lista. En 1936 no había salario mínimo federal. El primer salario mínimo federal fue de 25 centavos por hora, a partir del 24 de octubre de 1938.",
+    pricesLive: "¿Sin teléfono? Escribe el precio junto a cada artículo en papel.",
+    item: "Artículo",
+    price1936: "Precio de 1936",
+    everH: "¿Alguna vez o nunca?",
+    everP: "Sí o no: ¿crees que el homenajeado alguna vez...",
+    yes: "Sí",
+    no: "No",
+    everLive: "¿Sin teléfono? Levanta la mano para Sí. Luego escucha la historia real.",
+    seniorH: "¿Eres un verdadero senior?",
+    seniorP: "Toca una línea si te describe.",
+    hiddenPts: "El valor en puntos estaba oculto en la foto. Cuenta un sí o un no.",
+    points: " puntos",
+    thisIsMe: "Así soy yo",
+    total: "Total: ",
+    plus: ", más ",
+    unscored: " línea sin puntaje",
+    unscoredPlural: " líneas sin puntaje",
+    seniorLive: "¿Sin teléfono? Levanta la mano si la línea te describe.",
+    memoryH: "¿Te acuerdas?",
+    memoryP: "Son historias, no un concurso. El homenajeado puede responder primero.",
+    triviaH: "Titulares de 1936",
+    triviaP: "Adivina primero y luego revela la respuesta.",
+    reveal: "Revelar",
+    triviaLive: "¿Sin teléfono? Di la respuesta en voz alta, o escríbela."
+  }
+};
+const esNames = {
+  "Airplane":"Avión","Band-Aid":"Band-Aid","Liquid-fueled rocket":"Cohete de combustible líquido","Bubble gum":"Chicle","Sliced bread":"Pan rebanado","Scotch tape":"Cinta Scotch","Photocopier":"Fotocopiadora","Helicopter":"Helicóptero","M&M":"M&M","Jeep":"Jeep","Super Glue":"Super Glue","Cable television":"Televisión por cable",
+  "Gallon of gas":"Galón de gasolina","Average new car":"Auto nuevo promedio","Average new house":"Casa nueva promedio","Average yearly wage":"Salario anual promedio","1 dozen eggs":"1 docena de huevos","1 lb bacon":"1 libra de tocino","Movie ticket":"Boleto de cine","Postage stamp":"Estampilla postal","Loaf of bread":"Barra de pan","Gallon of milk":"Galón de leche","Coca-Cola":"Coca-Cola"
+};
+const esEver = ["Cantado karaoke","Volado en helicóptero","Estado en un escenario frente a una multitud","Roto un hueso","Dejado las llaves dentro del auto","Pedido un deseo en una fuente","Hecho un tatuaje","Perdido un vuelo","Conocido a una celebridad","Entrar a escondidas a un cine","Participado en una obra de teatro escolar","Tenido un amigo por internet","Recibido una multa por exceso de velocidad"];
+const esSenior = ["Tienes a mano los números de emergencia","Dices \"en mis tiempos\"","Lees el periódico todos los días","Tienes canas","Te quedas dormido en tu silla","Llevas pañuelos en el bolsillo","Ves las noticias de la noche","Te despiertas temprano con la alarma","Necesitas lentes para leer","Te gustan los rompecabezas o crucigramas","Sabes los cumpleaños de todos tus nietos","Guardas las bolsas de regalo para reutilizarlas","Te gustan los programas de televisión clásicos","Disfrutas el ritual del café de la mañana","Guardas botones extra en un frasco"];
+const esMemories = ["¿Cuál era tu juguete favorito de niño?","¿Cuál fue tu primer auto?","¿Quién fue tu mejor amigo de la infancia?","¿Cuál fue la primera película que viste en un cine?","¿Cómo se llamaba tu escuela primaria?","¿Cuál era tu programa de televisión favorito cuando eras niño?","¿Qué juego jugabas al aire libre?","¿Qué moda llegaste a usar?","¿Cuál es el mejor regalo que has recibido?","¿En qué tienda comprabas más?","¿Qué vecino recuerdas bien?","¿Cuál fue el primer concierto al que fuiste?","¿Cuál era tu bocadillo favorito de niño?","¿Qué baile era popular en tu juventud?"];
+const esTrivia = [
+  {q:"El 7 de marzo de 1936, ¿qué hicieron las tropas alemanas?", a:"Entraron en la Renania desmilitarizada, rompiendo el Tratado de Versalles."},
+  {q:"¿Qué novela de Margaret Mitchell se publicó el 30 de junio de 1936?", a:"Lo que el viento se llevó."},
+  {q:"¿Qué guerra comenzó en España en julio de 1936?", a:"La Guerra Civil Española, tras un alzamiento militar dirigido por generales, entre ellos Francisco Franco."},
+  {q:"¿Quién ganó cuatro medallas de oro en los Juegos Olímpicos de Berlín en agosto de 1936?", a:"Jesse Owens."},
+  {q:"¿Quién fue reelegido presidente por amplia mayoría el 3 de noviembre de 1936?", a:"Franklin D. Roosevelt, que ganó en todos los estados excepto Maine y Vermont."},
+  {q:"¿Qué revista publicó su primer número el 23 de noviembre de 1936?", a:"Life."},
+  {q:"¿Por qué el rey Eduardo VIII renunció al trono británico el 10 de diciembre de 1936?", a:"Para casarse con Wallis Simpson."},
+  {q:"¿Qué presa del río Colorado se terminó en 1936?", a:"La presa Hoover, entonces llamada presa Boulder. La construcción terminó el 1 de marzo y empezó a funcionar el 7 de septiembre."}
+];
+let lang = "en";
+function L(){ return ui[lang]; }
+function nm(s){ return lang==="es" ? (esNames[s] || s) : s; }
+function applyStatic(){
+  document.documentElement.lang = lang;
+  document.querySelector(".greeting").textContent = L().greeting;
+  document.querySelector(".banner-copy p:not(.greeting)").textContent = L().sub;
+  document.querySelector("footer").textContent = L().footer;
+  document.getElementById("langBtn").textContent = L().langBtn;
+  document.title = lang==="es" ? "Juegos del 90.º cumpleaños" : "90th Birthday Games";
+}
+document.getElementById("langBtn").onclick = () => {
+  lang = lang==="en" ? "es" : "en";
+  applyStatic();
+  render();
+};
+
 window.addEventListener("hashchange", render);
+applyStatic();
 render();
 </script>
 </body>
